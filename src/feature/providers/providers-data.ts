@@ -6,6 +6,7 @@ import { OpenRouterProvider } from './openrouter.js';
 import { LMStudioProvider } from './lmstudio.js';
 import { GroqProvider } from './groq.js';
 import { XAiProvider } from './xai.js';
+import { BedrockProvider } from './bedrock.js';
 
 export const providers = [
 	TogetherProvider,
@@ -16,4 +17,5 @@ export const providers = [
 	LMStudioProvider,
 	OpenRouterProvider,
 	OpenAiCustom,
+	BedrockProvider,
 ];

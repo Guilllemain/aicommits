@@ -1,6 +1,7 @@
 import { generateText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
+import { createAmazonBedrock } from '@ai-sdk/amazon-bedrock';
 import { KnownError } from './error.js';
 import type { CommitType } from './config-types.js';
 import { generatePrompt, generateDescriptionPrompt } from './prompt.js';
@@ -8,6 +9,27 @@ import { isHeadless } from './headless.js';
 
 const shouldLogDebug = () =>
 	Boolean(process.env.DEBUG || process.env.AICOMMITS_DEBUG) && !isHeadless();
+
+type ModelProviderOptions = {
+	providerName?: string;
+	baseUrl: string;
+	apiKey: string;
+	headers?: Record<string, string>;
+	region?: string;
+};
+
+const createModelProvider = ({ providerName, baseUrl, apiKey, headers, region }: ModelProviderOptions) => {
+	if (providerName === 'bedrock') {
+		return createAmazonBedrock({
+			apiKey: apiKey || undefined,
+			region: region || process.env.AWS_REGION || 'us-east-1',
+		});
+	}
+	if (baseUrl === 'https://api.openai.com/v1') {
+		return createOpenAI({ apiKey });
+	}
+	return createOpenAICompatible({ name: 'custom', apiKey, baseURL: baseUrl, headers });
+};
 
 /**
  * Extracts the actual response from reasoning model outputs.
@@ -94,6 +116,8 @@ export type GenerateCommitMessageOptions = {
 	timeout: number;
 	customPrompt?: string;
 	headers?: Record<string, string>;
+	providerName?: string;
+	region?: string;
 };
 
 export const generateCommitMessage = async ({
@@ -108,6 +132,8 @@ export const generateCommitMessage = async ({
 	timeout,
 	customPrompt,
 	headers,
+	providerName,
+	region,
 }: GenerateCommitMessageOptions) => {
 	if (shouldLogDebug()) {
 		console.log('Diff being sent to AI:');
@@ -115,15 +141,7 @@ export const generateCommitMessage = async ({
 	}
 
 	try {
-		const provider =
-			baseUrl === 'https://api.openai.com/v1'
-				? createOpenAI({ apiKey })
-				: createOpenAICompatible({
-						name: 'custom',
-						apiKey,
-						baseURL: baseUrl,
-						headers,
-				  });
+		const provider = createModelProvider({ providerName, baseUrl, apiKey, headers, region });
 
 		const abortController = new AbortController();
 		const timeoutId = setTimeout(() => abortController.abort(), timeout);
@@ -269,6 +287,8 @@ export type GenerateCommitDescriptionOptions = {
 	maxLength: number;
 	customPrompt?: string;
 	headers?: Record<string, string>;
+	providerName?: string;
+	region?: string;
 };
 
 /**
@@ -313,21 +333,15 @@ export const generateCommitDescription = async ({
 	maxLength,
 	customPrompt,
 	headers,
+	providerName,
+	region,
 }: GenerateCommitDescriptionOptions) => {
 	if (shouldLogDebug()) {
 		console.log('Title and diff for description:');
 		console.log({ title, diffLength: diff.length });
 	}
 
-	const provider =
-		baseUrl === 'https://api.openai.com/v1'
-			? createOpenAI({ apiKey })
-			: createOpenAICompatible({
-					name: 'custom',
-					apiKey,
-					baseURL: baseUrl,
-					headers,
-			  });
+	const provider = createModelProvider({ providerName, baseUrl, apiKey, headers, region });
 
 	const abortController = new AbortController();
 	const timeoutId = setTimeout(() => abortController.abort(), timeout);
@@ -387,6 +401,8 @@ export type CombineCommitMessagesOptions = {
 	timeout: number;
 	customPrompt?: string;
 	headers?: Record<string, string>;
+	providerName?: string;
+	region?: string;
 };
 
 export const combineCommitMessages = async ({
@@ -400,17 +416,11 @@ export const combineCommitMessages = async ({
 	timeout,
 	customPrompt,
 	headers,
+	providerName,
+	region,
 }: CombineCommitMessagesOptions) => {
 	try {
-		const provider =
-			baseUrl === 'https://api.openai.com/v1'
-				? createOpenAI({ apiKey })
-				: createOpenAICompatible({
-						name: 'custom',
-						apiKey,
-						baseURL: baseUrl,
-						headers,
-				  });
+		const provider = createModelProvider({ providerName, baseUrl, apiKey, headers, region });
 
 		const abortController = new AbortController();
 		const timeoutId = setTimeout(() => abortController.abort(), timeout);

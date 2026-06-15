@@ -79,6 +79,10 @@ export class Provider {
 	}
 
 	async getModels(): Promise<{ models: string[]; error?: string }> {
+		if (this.name === 'bedrock') {
+			return { models: this.def.defaultModels };
+		}
+
 		const baseUrl = this.getBaseUrl();
 		const apiKey = this.getApiKey() || '';
 		const result = await fetchModels({
@@ -101,6 +105,9 @@ export class Provider {
 	}
 
 	getApiKey(): string | undefined {
+		if (this.name === 'bedrock') {
+			return process.env.AWS_BEARER_TOKEN_BEDROCK || this.config.OPENAI_API_KEY;
+		}
 		return this.def.requiresApiKey ? this.config.OPENAI_API_KEY : undefined;
 	}
 
@@ -109,6 +116,10 @@ export class Provider {
 			return this.config.OPENAI_BASE_URL || '';
 		}
 		return this.def.baseUrl;
+	}
+
+	getRegion(): string {
+		return process.env.AWS_REGION || 'us-east-1';
 	}
 
 	getDefaultModel(): string {
@@ -125,7 +136,11 @@ export class Provider {
 
 	validateConfig(): { valid: boolean; errors: string[] } {
 		const errors: string[] = [];
-		if (this.def.requiresApiKey && !this.getApiKey()) {
+		if (this.name === 'bedrock') {
+			if (!this.getApiKey()) {
+				errors.push('AWS bearer token is required. Set AWS_BEARER_TOKEN_BEDROCK or configure OPENAI_API_KEY.');
+			}
+		} else if (this.def.requiresApiKey && !this.getApiKey()) {
 			errors.push(`${this.displayName} API key is required`);
 		}
 		if (this.name === 'custom' && !this.getBaseUrl()) {

@@ -56,6 +56,8 @@ export default () =>
 		const baseUrl = providerInstance.getBaseUrl();
 		const apiKey = providerInstance.getApiKey() || '';
 		const providerHeaders = providerInstance.getHeaders();
+		const providerName = providerInstance.name;
+		const region = providerInstance.getRegion();
 
 		// Use config timeout, or default per provider
 		const timeout =
@@ -85,6 +87,8 @@ export default () =>
 					type: config.type,
 					timeout,
 					headers: providerHeaders,
+					providerName,
+					region,
 				});
 				const title = result.messages[0];
 				const { description } = await generateCommitDescription({
@@ -97,6 +101,8 @@ export default () =>
 					timeout,
 					maxLength: config['max-length'],
 					headers: providerHeaders,
+					providerName,
+					region,
 				});
 				messages = [description.trim() ? `${title}\n\n${description.trim()}` : title];
 			} else {
@@ -111,6 +117,8 @@ export default () =>
 					type: config.type,
 					timeout,
 					headers: providerHeaders,
+					providerName,
+					region,
 				});
 				messages = result.messages;
 			}

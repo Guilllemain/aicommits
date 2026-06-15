@@ -78,6 +78,12 @@ export default command(
 				return;
 			}
 
+			if (providerChoice === 'bedrock') {
+				console.log(
+					'Amazon Bedrock auth uses env vars: set AWS_BEARER_TOKEN_BEDROCK (and optionally AWS_REGION, default us-east-1).'
+				);
+			}
+
 			try {
 				const apiUpdates = await provider.setup();
 				for (const [k, v] of apiUpdates) {

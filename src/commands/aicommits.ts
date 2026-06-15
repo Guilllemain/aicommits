@@ -122,8 +122,6 @@ export default async (
 		const baseUrl = providerInstance.getBaseUrl();
 		const apiKey = providerInstance.getApiKey() || '';
 		const providerHeaders = providerInstance.getHeaders();
-		const providerName = providerInstance.name;
-		const region = providerInstance.getRegion();
 
 		const attemptGeneration = async (): Promise<{ messages: string[]; usage: any }> => {
 			const s = headless ? null : spinner();
@@ -159,8 +157,6 @@ export default async (
 						timeout,
 						customPrompt,
 						headers: providerHeaders,
-						providerName,
-						region,
 					});
 					const title = result.messages[0];
 					const { description } = await generateCommitDescription({
@@ -174,8 +170,6 @@ export default async (
 						maxLength: config['max-length'],
 						customPrompt,
 						headers: providerHeaders,
-						providerName,
-						region,
 					});
 					messages = [
 						description.trim()
@@ -220,8 +214,6 @@ export default async (
 								timeout,
 								customPrompt,
 								headers: providerHeaders,
-								providerName,
-								region,
 							});
 							chunkMessages.push(...result.messages);
 							if (result.usage) {
@@ -253,8 +245,6 @@ export default async (
 						timeout,
 						customPrompt,
 						headers: providerHeaders,
-						providerName,
-						region,
 					});
 					messages = combineResult.messages;
 					if (combineResult.usage) {
@@ -285,8 +275,6 @@ export default async (
 						timeout,
 						customPrompt,
 						headers: providerHeaders,
-						providerName,
-						region,
 					});
 					messages = result.messages;
 					usage = result.usage;

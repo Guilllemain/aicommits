@@ -118,10 +118,6 @@ export class Provider {
 		return this.def.baseUrl;
 	}
 
-	getRegion(): string {
-		return process.env.AWS_REGION || 'us-east-1';
-	}
-
 	getDefaultModel(): string {
 		return this.def.defaultModels[0] || '';
 	}

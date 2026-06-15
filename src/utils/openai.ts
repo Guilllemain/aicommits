@@ -11,19 +11,15 @@ const shouldLogDebug = () =>
 	Boolean(process.env.DEBUG || process.env.AICOMMITS_DEBUG) && !isHeadless();
 
 type ModelProviderOptions = {
-	providerName?: string;
 	baseUrl: string;
 	apiKey: string;
 	headers?: Record<string, string>;
-	region?: string;
 };
 
-const createModelProvider = ({ providerName, baseUrl, apiKey, headers, region }: ModelProviderOptions) => {
-	if (providerName === 'bedrock') {
-		return createAmazonBedrock({
-			apiKey: apiKey || undefined,
-			region: region || process.env.AWS_REGION || 'us-east-1',
-		});
+const createModelProvider = ({ baseUrl, apiKey, headers }: ModelProviderOptions) => {
+	if (baseUrl === 'bedrock') {
+		const region = process.env.AWS_REGION || 'us-east-1';
+		return createAmazonBedrock({ apiKey: apiKey || undefined, region });
 	}
 	if (baseUrl === 'https://api.openai.com/v1') {
 		return createOpenAI({ apiKey });
@@ -116,8 +112,6 @@ export type GenerateCommitMessageOptions = {
 	timeout: number;
 	customPrompt?: string;
 	headers?: Record<string, string>;
-	providerName?: string;
-	region?: string;
 };
 
 export const generateCommitMessage = async ({
@@ -132,8 +126,6 @@ export const generateCommitMessage = async ({
 	timeout,
 	customPrompt,
 	headers,
-	providerName,
-	region,
 }: GenerateCommitMessageOptions) => {
 	if (shouldLogDebug()) {
 		console.log('Diff being sent to AI:');
@@ -141,7 +133,7 @@ export const generateCommitMessage = async ({
 	}
 
 	try {
-		const provider = createModelProvider({ providerName, baseUrl, apiKey, headers, region });
+		const provider = createModelProvider({ baseUrl, apiKey, headers });
 
 		const abortController = new AbortController();
 		const timeoutId = setTimeout(() => abortController.abort(), timeout);
@@ -287,8 +279,6 @@ export type GenerateCommitDescriptionOptions = {
 	maxLength: number;
 	customPrompt?: string;
 	headers?: Record<string, string>;
-	providerName?: string;
-	region?: string;
 };
 
 /**
@@ -333,15 +323,13 @@ export const generateCommitDescription = async ({
 	maxLength,
 	customPrompt,
 	headers,
-	providerName,
-	region,
 }: GenerateCommitDescriptionOptions) => {
 	if (shouldLogDebug()) {
 		console.log('Title and diff for description:');
 		console.log({ title, diffLength: diff.length });
 	}
 
-	const provider = createModelProvider({ providerName, baseUrl, apiKey, headers, region });
+	const provider = createModelProvider({ baseUrl, apiKey, headers });
 
 	const abortController = new AbortController();
 	const timeoutId = setTimeout(() => abortController.abort(), timeout);
@@ -401,8 +389,6 @@ export type CombineCommitMessagesOptions = {
 	timeout: number;
 	customPrompt?: string;
 	headers?: Record<string, string>;
-	providerName?: string;
-	region?: string;
 };
 
 export const combineCommitMessages = async ({
@@ -416,11 +402,9 @@ export const combineCommitMessages = async ({
 	timeout,
 	customPrompt,
 	headers,
-	providerName,
-	region,
 }: CombineCommitMessagesOptions) => {
 	try {
-		const provider = createModelProvider({ providerName, baseUrl, apiKey, headers, region });
+		const provider = createModelProvider({ baseUrl, apiKey, headers });
 
 		const abortController = new AbortController();
 		const timeoutId = setTimeout(() => abortController.abort(), timeout);
